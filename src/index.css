@@ -1,0 +1,315 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #e9ecf4;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color-scheme: light;
+  }
+
+  html.dark {
+    background-color: #090d1b;
+    color: #f1f5f9;
+    color-scheme: dark;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Architectural Grid + Ambient Iridescent Backdrop */
+.glass-grid-bg {
+  background-color: #eaedf5;
+  background-image:
+    radial-gradient(ellipse 68% 55% at 12% 8%, rgba(129, 140, 248, 0.22) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 50% at 88% 12%, rgba(34, 211, 238, 0.16) 0%, transparent 58%),
+    radial-gradient(ellipse 55% 50% at 78% 88%, rgba(244, 114, 182, 0.14) 0%, transparent 58%),
+    radial-gradient(ellipse 50% 45% at 18% 84%, rgba(99, 102, 241, 0.14) 0%, transparent 56%),
+    linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  background-attachment: fixed;
+}
+
+.dark .glass-grid-bg {
+  background-color: #090d1b;
+  background-image:
+    radial-gradient(ellipse 64% 52% at 14% 10%, rgba(79, 70, 229, 0.24) 0%, transparent 60%),
+    radial-gradient(ellipse 56% 48% at 88% 14%, rgba(6, 182, 212, 0.16) 0%, transparent 56%),
+    radial-gradient(ellipse 50% 46% at 80% 88%, rgba(236, 72, 153, 0.12) 0%, transparent 56%),
+    radial-gradient(ellipse 48% 42% at 16% 85%, rgba(99, 102, 241, 0.15) 0%, transparent 54%),
+    linear-gradient(to right, rgba(148, 163, 184, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.065) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  background-attachment: fixed;
+}
+
+/* Primary Floating Frosted Glass Card / Panel */
+.glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(246, 248, 254, 0.62) 100%
+  );
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 12px 34px -14px rgba(30, 41, 82, 0.12),
+    0 2px 6px -1px rgba(30, 41, 82, 0.04),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.92);
+}
+
+.dark .glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(21, 28, 54, 0.78) 0%,
+    rgba(13, 18, 38, 0.68) 100%
+  );
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 18px 40px -16px rgba(2, 6, 23, 0.65),
+    0 2px 6px -1px rgba(2, 6, 23, 0.35),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Elevated Frosted Shell (Sidebar / Header / Popovers) */
+.glass-chrome {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(24px) saturate(175%);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  border-color: rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 10px 30px -15px rgba(30, 41, 82, 0.14),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+}
+
+.dark .glass-chrome {
+  background: rgba(13, 18, 38, 0.76);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 14px 36px -14px rgba(2, 6, 23, 0.72),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+}
+
+/* Glossy Recessed Glass Action Row / Inner Surface */
+.glass-row {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(243, 246, 253, 0.74) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 4px 14px -6px rgba(30, 41, 82, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.glass-row:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(238, 242, 255, 0.85) 100%
+  );
+  border-color: rgba(165, 180, 252, 0.7);
+}
+
+.dark .glass-row {
+  background: linear-gradient(
+    180deg,
+    rgba(30, 41, 74, 0.72) 0%,
+    rgba(20, 27, 52, 0.62) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 6px 16px -8px rgba(2, 6, 23, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.dark .glass-row:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(40, 52, 92, 0.82) 0%,
+    rgba(26, 35, 66, 0.72) 100%
+  );
+  border-color: rgba(129, 140, 248, 0.35);
+}
+
+/* Frosted Input Field */
+.glass-input {
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(203, 213, 225, 0.7);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.glass-input:focus {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+}
+
+.dark .glass-input {
+  background: rgba(15, 23, 46, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 2px rgba(2, 6, 23, 0.35);
+}
+
+.dark .glass-input:focus {
+  background: rgba(18, 28, 56, 0.92);
+  border-color: #818cf8;
+  box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2);
+}
+
+/* 3 Holographic Iridescent Virtual Account / Budget Cards */
+.holo-card-base {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 18px 34px -16px rgba(55, 48, 163, 0.3),
+    0 6px 14px -6px rgba(15, 23, 42, 0.12),
+    inset 0 1px 1px rgba(255, 255, 255, 0.75);
+}
+
+.holo-card-base::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(255, 255, 255, 0.06) 36%,
+    rgba(255, 255, 255, 0) 52%,
+    rgba(255, 255, 255, 0.26) 72%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+}
+
+.dark .holo-card-base {
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 20px 38px -14px rgba(2, 6, 23, 0.7),
+    inset 0 1px 1px rgba(255, 255, 255, 0.32);
+}
+
+/* Card 1: Personal Balance — Iridescent Cyan -> Rose -> Lavender Prism */
+.holo-card-1 {
+  background:
+    radial-gradient(circle at 82% 24%, rgba(244, 114, 182, 0.85) 0%, transparent 52%),
+    radial-gradient(circle at 18% 82%, rgba(34, 211, 238, 0.88) 0%, transparent 56%),
+    linear-gradient(132deg, #3b82f6 0%, #60a5fa 32%, #a5b4fc 58%, #f9a8d4 82%, #67e8f9 100%);
+}
+
+/* Card 2: Monthly Budget — Royal Indigo -> Electric Violet -> Aqua Prism */
+.holo-card-2 {
+  background:
+    radial-gradient(circle at 86% 18%, rgba(45, 212, 191, 0.82) 0%, transparent 54%),
+    radial-gradient(circle at 16% 88%, rgba(99, 102, 241, 0.92) 0%, transparent 58%),
+    linear-gradient(128deg, #3730a3 0%, #4f46e5 38%, #6366f1 62%, #38bdf8 86%, #67e8f9 100%);
+}
+
+/* Card 3: Savings Vault — Periwinkle Sky -> Iridescent Pearl -> Pink-Cyan Prism */
+.holo-card-3 {
+  background:
+    radial-gradient(circle at 80% 78%, rgba(244, 114, 182, 0.72) 0%, transparent 54%),
+    radial-gradient(circle at 22% 18%, rgba(56, 189, 248, 0.78) 0%, transparent 54%),
+    linear-gradient(135deg, #4f46e5 0%, #7c3aed 26%, #60a5fa 56%, #c084fc 80%, #22d3ee 100%);
+}
+
+/* Glowing Iridescent-Rim Dark Metallic Prism Spotlight Card ("Upgrade to Metal" inspired) */
+.holo-dark-prism-wrap {
+  position: relative;
+  border-radius: 1.5rem;
+  padding: 2.5px;
+  background: linear-gradient(
+    130deg,
+    #38bdf8 0%,
+    #818cf8 24%,
+    #f472b6 50%,
+    #a78bfa 74%,
+    #22d3ee 100%
+  );
+  box-shadow:
+    0 18px 36px -14px rgba(79, 70, 229, 0.42),
+    0 0 26px -6px rgba(56, 189, 248, 0.34);
+}
+
+.holo-dark-prism {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(1.5rem - 2.5px);
+  background:
+    radial-gradient(circle at 85% 15%, rgba(129, 140, 248, 0.28) 0%, transparent 50%),
+    radial-gradient(circle at 15% 88%, rgba(34, 211, 238, 0.22) 0%, transparent 52%),
+    linear-gradient(145deg, #171934 0%, #1e1f44 52%, #111329 100%);
+}
+
+/* Legacy utility aliases kept compatible for secondary surfaces */
+.fintech-navy-mesh {
+  background:
+    radial-gradient(circle at 86% 16%, rgba(56, 189, 248, 0.26) 0%, transparent 48%),
+    radial-gradient(circle at 14% 86%, rgba(167, 139, 250, 0.3) 0%, transparent 52%),
+    linear-gradient(140deg, #131736 0%, #1d2252 55%, #121531 100%);
+}
+
+.fintech-ai-mesh {
+  background:
+    radial-gradient(circle at 84% 18%, rgba(139, 92, 246, 0.32) 0%, transparent 50%),
+    radial-gradient(circle at 16% 86%, rgba(34, 211, 238, 0.24) 0%, transparent 52%),
+    linear-gradient(140deg, #16183b 0%, #24215a 55%, #131634 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  .glass-grid-bg {
+    background: #ffffff !important;
+  }
+}

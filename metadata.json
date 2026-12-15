@@ -1,0 +1,6 @@
+{
+  "name": "SmartSpend AI",
+  "description": "Personal finance tracker, expense forecaster, budget planner, and AI financial assistant with a real-time Live API point-and-speak picture editor.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

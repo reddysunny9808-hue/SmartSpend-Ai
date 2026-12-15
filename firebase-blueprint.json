@@ -1,0 +1,217 @@
+{
+  "entities": {
+    "UserWorkspace": {
+      "title": "UserWorkspace",
+      "description": "Private user workspace preferences and monthly/daily/category budget limits stored per authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name shown in the sidebar profile.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "roleLabel": {
+          "type": "string",
+          "description": "Subtitle, USN, or role label shown in the sidebar profile.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "theme": {
+          "type": "string",
+          "description": "Active UI color theme.",
+          "enum": ["light", "dark"]
+        },
+        "savingsGoal": {
+          "type": "number",
+          "description": "Target monthly savings goal in Indian Rupees (INR)."
+        },
+        "budgetAlertThreshold": {
+          "type": "number",
+          "description": "Percentage threshold (50-100) for budget warning alerts."
+        },
+        "monthlyLimit": {
+          "type": "number",
+          "description": "Monthly expense budget limit in INR."
+        },
+        "dailyLimit": {
+          "type": "number",
+          "description": "Daily expense budget limit in INR."
+        },
+        "categoryLimits": {
+          "type": "object",
+          "description": "Optional per-category monthly budget caps in INR."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the workspace document was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the workspace document was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "roleLabel",
+        "theme",
+        "savingsGoal",
+        "budgetAlertThreshold",
+        "monthlyLimit",
+        "dailyLimit",
+        "categoryLimits",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "A single personal income or expense entry in Indian Rupees (INR).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Transaction amount in INR (> 0 and <= 100000000)."
+        },
+        "date": {
+          "type": "string",
+          "description": "Local ISO date YYYY-MM-DD.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "description": {
+          "type": "string",
+          "description": "Short transaction note or merchant name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "type": {
+          "type": "string",
+          "description": "Income or expense classification.",
+          "enum": ["income", "expense"]
+        },
+        "category": {
+          "type": "string",
+          "description": "Spending or income category identifier.",
+          "enum": [
+            "food",
+            "travel",
+            "shopping",
+            "education",
+            "bills",
+            "health",
+            "other",
+            "salary",
+            "freelance",
+            "allowance",
+            "other-income"
+          ]
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "Optional payment mode.",
+          "enum": ["upi", "card", "bank", "cash", "wallet"]
+        },
+        "receiptName": {
+          "type": "string",
+          "description": "Optional attached receipt filename (binary image cached locally).",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "isDemo": {
+          "type": "boolean",
+          "description": "Whether this entry originated as sample demo data."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the transaction was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the transaction was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "amount",
+        "date",
+        "description",
+        "type",
+        "category",
+        "isDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AssistantMessage": {
+      "title": "AssistantMessage",
+      "description": "A single message in the user's private AI financial assistant conversation.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "description": "Sender role.",
+          "enum": ["user", "assistant"]
+        },
+        "text": {
+          "type": "string",
+          "description": "Message body text.",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "source": {
+          "type": "string",
+          "description": "Engine that produced the message.",
+          "enum": ["local", "gemini", "error"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the message was created."
+        }
+      },
+      "required": ["userId", "role", "text", "source", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserWorkspace" },
+      "description": "Authenticated user's private profile preferences and budget configuration."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Private income and expense transactions belonging to a user."
+    },
+    "/users/{userId}/assistantMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/AssistantMessage" },
+      "description": "Private AI financial assistant chat messages belonging to a user."
+    }
+  }
+}

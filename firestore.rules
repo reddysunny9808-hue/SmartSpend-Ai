@@ -1,0 +1,330 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Reusable Hardened Global Primitives
+    // ------------------------------------------------------------------
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidMoney(val) {
+      return val is number && val >= 0 && val <= 100000000;
+    }
+
+    function isPositiveMoney(val) {
+      return val is number && val > 0 && val <= 100000000;
+    }
+
+    function isValidCategoryLimitField(limits, key) {
+      return !(key in limits) || isValidMoney(limits[key]);
+    }
+
+    function isValidCategoryLimits(limits) {
+      return limits is map
+        && limits.keys().hasOnly(['food', 'travel', 'shopping', 'education', 'bills', 'health', 'other'])
+        && isValidCategoryLimitField(limits, 'food')
+        && isValidCategoryLimitField(limits, 'travel')
+        && isValidCategoryLimitField(limits, 'shopping')
+        && isValidCategoryLimitField(limits, 'education')
+        && isValidCategoryLimitField(limits, 'bills')
+        && isValidCategoryLimitField(limits, 'health')
+        && isValidCategoryLimitField(limits, 'other');
+    }
+
+    // ------------------------------------------------------------------
+    // Validation Blueprints (Anti-Update-Gap)
+    // ------------------------------------------------------------------
+
+    function isValidUserWorkspace(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'displayName',
+          'roleLabel',
+          'theme',
+          'savingsGoal',
+          'budgetAlertThreshold',
+          'monthlyLimit',
+          'dailyLimit',
+          'categoryLimits',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'displayName',
+          'roleLabel',
+          'theme',
+          'savingsGoal',
+          'budgetAlertThreshold',
+          'monthlyLimit',
+          'dailyLimit',
+          'categoryLimits',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && isValidId(data.userId)
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 60
+        && data.roleLabel is string
+        && data.roleLabel.size() >= 1
+        && data.roleLabel.size() <= 60
+        && data.theme is string
+        && data.theme in ['light', 'dark']
+        && isValidMoney(data.savingsGoal)
+        && data.budgetAlertThreshold is number
+        && data.budgetAlertThreshold >= 50
+        && data.budgetAlertThreshold <= 100
+        && isValidMoney(data.monthlyLimit)
+        && isValidMoney(data.dailyLimit)
+        && isValidCategoryLimits(data.categoryLimits)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTransaction(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'amount',
+          'date',
+          'description',
+          'type',
+          'category',
+          'isDemo',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'amount',
+          'date',
+          'description',
+          'type',
+          'category',
+          'paymentMethod',
+          'receiptName',
+          'isDemo',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && isValidId(data.userId)
+        && isPositiveMoney(data.amount)
+        && data.date is string
+        && data.date.size() == 10
+        && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.description is string
+        && data.description.size() >= 1
+        && data.description.size() <= 120
+        && data.type is string
+        && data.type in ['income', 'expense']
+        && data.category is string
+        && (
+          (data.type == 'expense' && data.category in ['food', 'travel', 'shopping', 'education', 'bills', 'health', 'other']) ||
+          (data.type == 'income' && data.category in ['salary', 'freelance', 'allowance', 'other-income'])
+        )
+        && (!('paymentMethod' in data) || (data.paymentMethod is string && data.paymentMethod.size() <= 16 && data.paymentMethod in ['upi', 'card', 'bank', 'cash', 'wallet']))
+        && (!('receiptName' in data) || (data.receiptName is string && data.receiptName.size() >= 1 && data.receiptName.size() <= 120))
+        && data.isDemo is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAssistantMessage(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'role',
+          'text',
+          'source',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'role',
+          'text',
+          'source',
+          'createdAt'
+        ])
+        && data.userId is string
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && isValidId(data.userId)
+        && data.role is string
+        && data.role in ['user', 'assistant']
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 4000
+        && data.source is string
+        && data.source in ['local', 'gemini', 'error']
+        && data.createdAt is timestamp;
+    }
+
+    // ------------------------------------------------------------------
+    // Collection Match Blocks (Master Gate + Action-Based Updates)
+    // ------------------------------------------------------------------
+
+    match /users/{userId} {
+      allow get: if isVerified() && isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserWorkspace(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserWorkspace(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Update profile preferences & theme
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'roleLabel',
+            'theme',
+            'savingsGoal',
+            'budgetAlertThreshold',
+            'updatedAt'
+          ]) ||
+          // Action 2: Update budget limits
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'monthlyLimit',
+            'dailyLimit',
+            'categoryLimits',
+            'updatedAt'
+          ]) ||
+          // Action 3: Full workspace reset
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'roleLabel',
+            'theme',
+            'savingsGoal',
+            'budgetAlertThreshold',
+            'monthlyLimit',
+            'dailyLimit',
+            'categoryLimits',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerified() && isValidId(userId) && isOwner(userId);
+
+      // Subcollection: Private INR Transactions
+      match /transactions/{transactionId} {
+        allow get: if isVerified()
+          && isValidId(userId)
+          && isValidId(transactionId)
+          && isOwner(userId);
+
+        allow list: if isVerified()
+          && isValidId(userId)
+          && isOwner(userId)
+          && resource.data.userId == request.auth.uid;
+
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(transactionId)
+          && isOwner(userId)
+          && isValidTransaction(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(transactionId)
+          && isOwner(userId)
+          && isValidTransaction(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'amount',
+            'date',
+            'description',
+            'type',
+            'category',
+            'paymentMethod',
+            'receiptName',
+            'isDemo',
+            'updatedAt'
+          ])
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow delete: if isVerified()
+          && isValidId(userId)
+          && isValidId(transactionId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // Subcollection: Private AI Assistant Chat Messages (Append-Only)
+      match /assistantMessages/{messageId} {
+        allow get: if isVerified()
+          && isValidId(userId)
+          && isValidId(messageId)
+          && isOwner(userId);
+
+        allow list: if isVerified()
+          && isValidId(userId)
+          && isOwner(userId)
+          && resource.data.userId == request.auth.uid;
+
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(messageId)
+          && isOwner(userId)
+          && isValidAssistantMessage(incoming(), userId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if false;
+
+        allow delete: if isVerified()
+          && isValidId(userId)
+          && isValidId(messageId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+      }
+    }
+  }
+}
